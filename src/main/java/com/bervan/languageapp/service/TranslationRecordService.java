@@ -8,12 +8,11 @@ import com.bervan.common.service.BaseService;
 import com.bervan.common.service.OpenAIService;
 import com.bervan.languageapp.TranslationRecord;
 import com.bervan.languageapp.TranslationRecordRepository;
+import com.bervan.logging.JsonLogger;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PostFilter;
@@ -32,7 +31,7 @@ import java.util.UUID;
 
 @Service
 public class TranslationRecordService extends BaseService<UUID, TranslationRecord> {
-    private static final Logger log = LoggerFactory.getLogger(TranslationRecordService.class);
+    private static final JsonLogger log = JsonLogger.getLogger(TranslationRecordService.class, "learning-language");
     private final TranslationRecordRepository repository;
     private final AIService englishLanguageLevelAI;
     private final AIService spanishLanguageLevelAI;
