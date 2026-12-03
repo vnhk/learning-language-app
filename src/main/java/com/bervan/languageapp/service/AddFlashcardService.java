@@ -1,6 +1,7 @@
 package com.bervan.languageapp.service;
 
 import com.bervan.languageapp.TranslationRecord;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -13,15 +14,22 @@ public class AddFlashcardService implements AddAsFlashcardService {
     private final TranslatorService translatorService;
     private final ExampleOfUsageService exampleOfUsageService;
     private final TextToSpeechService textToSpeechService;
+    private final boolean flashcardEnrichmentEnabled;
 
-    public AddFlashcardService(TranslationRecordService translationRecordService, TranslatorService translatorService, ExampleOfUsageService exampleOfUsageService, TextToSpeechService textToSpeechService) {
+    public AddFlashcardService(TranslationRecordService translationRecordService, TranslatorService translatorService,
+                               ExampleOfUsageService exampleOfUsageService, TextToSpeechService textToSpeechService,
+                               @Value("${translation.flashcard.enrichment.enabled:true}") boolean flashcardEnrichmentEnabled) {
         this.translationRecordService = translationRecordService;
         this.translatorService = translatorService;
         this.exampleOfUsageService = exampleOfUsageService;
         this.textToSpeechService = textToSpeechService;
+        this.flashcardEnrichmentEnabled = flashcardEnrichmentEnabled;
     }
 
     public void addAsFlashcardAsync(FlashcardDetails item, String language) {
+        if (!flashcardEnrichmentEnabled) {
+            return;
+        }
         SecurityContext context = SecurityContextHolder.getContext();
         new Thread(() -> {
             SecurityContextHolder.setContext(context);

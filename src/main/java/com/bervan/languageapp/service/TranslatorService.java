@@ -8,15 +8,14 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class TranslatorService {
-    @Value("${translation.api.key}")
-    private String API_KEY;
-    private Translate translate;
+    private final Translate translate;
 
-    public TranslatorService() {
-
-        translate = TranslateOptions.newBuilder()
-                .setApiKey(API_KEY)
-                .build().getService();
+    public TranslatorService(@Value("${translation.api.key:}") String apiKey) {
+        TranslateOptions.Builder options = TranslateOptions.newBuilder();
+        if (apiKey != null && !apiKey.isBlank()) {
+            options.setApiKey(apiKey);
+        }
+        this.translate = options.build().getService();
     }
 
     public String translate(String value, String language) {
