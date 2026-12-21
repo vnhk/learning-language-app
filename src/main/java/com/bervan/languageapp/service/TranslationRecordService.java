@@ -193,9 +193,9 @@ public class TranslationRecordService extends BaseService<UUID, TranslationRecor
             return null;
         }
         if (language.equals("EN")) {
-            return englishLanguageLevelAI.askAI(sourceText, OpenAIService.GPT_3_5_TURBO, 0.2, apiKey);
+            return englishLanguageLevelAI.askAI(sourceText, apiKey);
         } else if (language.equals("ES")) {
-            return spanishLanguageLevelAI.askAI(sourceText, OpenAIService.GPT_3_5_TURBO, 0.2, apiKey);
+            return spanishLanguageLevelAI.askAI(sourceText, apiKey);
         } else {
             throw new IllegalArgumentException("Language symbol is not supported!");
         }

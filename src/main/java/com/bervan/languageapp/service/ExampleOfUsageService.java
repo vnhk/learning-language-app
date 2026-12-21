@@ -89,10 +89,10 @@ public class ExampleOfUsageService {
 
     private Map<String, List<String>> findWithAI(String sourceText, String language, int maxExamples) {
         if (language.equals("EN")) {
-            String aiResponse = exampleOfUsageEnglishAI.askAI(sourceText + ":" + maxExamples, OpenAIService.GPT_3_5_TURBO, 0.2, apiKey);
+            String aiResponse = exampleOfUsageEnglishAI.askAI(sourceText + ":" + maxExamples, apiKey);
             return parseAIInput(aiResponse);
         } else if (language.equals("ES")) {
-            String aiResponse = exampleOfUsageSpanishAI.askAI(sourceText + ":" + maxExamples, OpenAIService.GPT_3_5_TURBO, 0.2, apiKey);
+            String aiResponse = exampleOfUsageSpanishAI.askAI(sourceText + ":" + maxExamples, apiKey);
             return parseAIInput(aiResponse);
         }
         throw new IllegalArgumentException("Language symbol is not supported!");
