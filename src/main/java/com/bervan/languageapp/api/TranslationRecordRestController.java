@@ -1,8 +1,7 @@
 package com.bervan.languageapp.api;
 
 import com.bervan.common.config.EntityConfigValidator;
-import com.bervan.common.controller.BaseOwnedController;
-import com.bervan.common.controller.ImportResult;
+import com.bervan.common.controller.OwnedResourceController;
 import com.bervan.common.mapper.BervanDTOMapper;
 import com.bervan.common.search.SearchRequest;
 import com.bervan.common.search.model.SearchOperation;
@@ -13,11 +12,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
 import java.util.Arrays;
@@ -27,7 +24,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/language-learning/words")
-public class TranslationRecordRestController extends BaseOwnedController<TranslationRecord, UUID> {
+public class TranslationRecordRestController extends OwnedResourceController<TranslationRecord, TranslationRecordDetailDto> {
 
     private final TranslationRecordService translationRecordService;
     private final CrosswordService crosswordService;
@@ -36,7 +33,7 @@ public class TranslationRecordRestController extends BaseOwnedController<Transla
                                               CrosswordService crosswordService,
                                               BervanDTOMapper mapper,
                                               EntityConfigValidator validator) {
-        super(translationRecordService, mapper, validator, "TranslationRecord");
+        super(translationRecordService, mapper, validator, TranslationRecord.class, TranslationRecordDetailDto.class, TranslationRecordDto.class, "words");
         this.translationRecordService = translationRecordService;
         this.crosswordService = crosswordService;
     }
@@ -53,11 +50,6 @@ public class TranslationRecordRestController extends BaseOwnedController<Transla
                     SearchOperation.EQUALS_OPERATION, language.toUpperCase());
         }
         return super.search(baseRequest, allParams, page, size, TranslationRecordDto.class, TranslationRecord.class);
-    }
-
-    @GetMapping("/{id}")
-    public ResponseEntity<TranslationRecordDetailDto> getById(@PathVariable UUID id) {
-        return super.getById(id, TranslationRecordDetailDto.class);
     }
 
     @PostMapping
@@ -89,11 +81,6 @@ public class TranslationRecordRestController extends BaseOwnedController<Transla
 
         TranslationRecord saved = translationRecordService.save(record);
         return ResponseEntity.ok(mapper.map(saved, TranslationRecordDto.class));
-    }
-
-    @DeleteMapping("/{id}")
-    public ResponseEntity<?> delete(@PathVariable UUID id) {
-        return super.delete(id);
     }
 
     // ── Flashcard learning ─────────────────────────────────────────────────────
@@ -173,15 +160,5 @@ public class TranslationRecordRestController extends BaseOwnedController<Transla
             return List.of("N/A", "A1", "A2", "B1", "B2", "C1", "C2");
         }
         return Arrays.asList(levels.split(","));
-    }
-
-    @GetMapping("/export")
-    public ResponseEntity<byte[]> export(@RequestParam MultiValueMap<String, String> allParams) {
-        return super.exportAll(allParams, TranslationRecordDto.class, "words", TranslationRecord.class);
-    }
-
-    @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<ImportResult> importData(@RequestParam("file") MultipartFile file) {
-        return super.importAll(file, TranslationRecordDto.class);
     }
 }
